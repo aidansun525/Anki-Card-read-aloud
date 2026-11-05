@@ -291,6 +291,21 @@ def split_compound(word, depth=0):
     return None
 
 
+# Latin muscle and structure names. The stem is read as the English word it
+# comes from ("tibial" for tibialis) and the Latin ending gets the stress.
+# (ending, English helper ending, what eSpeak makes of that helper, Latin sound)
+LATIN_ENDINGS = [
+    ("alis", "al", r"[əɐ]?l$", "ˈeɪlɪs"),
+    ("ales", "al", r"[əɐ]?l$", "ˈeɪliːz"),
+    ("aris", "ar", r"(ɚ|ɑːɹ|ɐ|ə)$", "ˈɛɹɪs"),
+    ("ares", "ar", r"(ɚ|ɑːɹ|ɐ|ə)$", "ˈɛɹiːz"),
+    ("osus", "ous", r"[əɐ]s$", "ˈoʊsəs"),
+    ("osum", "ous", r"[əɐ]s$", "ˈoʊsəm"),
+    ("atus", "ate", r"eɪt$", "ˈeɪɾəs"),
+    ("iformis", "iform", r"[ɪiə]?fɔːɹm$", "ɪfˈɔːɹmɪs"),
+]
+
+
 def compound(word, phonemize):
     """IPA for a joined word, or None. phonemize(text) gives eSpeak's IPA."""
     w = word.lower()
@@ -308,7 +323,17 @@ def compound(word, phonemize):
         stem = phonemize(w[:-7]).strip().replace("ˈ", "ˌ")
         if stem:
             ipa = stem + "vˈɪɹɪdiː"
-    elif parts:
+    elif not parts and w not in COMMON and len(w) > 6:
+        # Latin muscle and structure names: tibiALis, palmARis, semitendinOSus
+        for end, helper, made, sound in LATIN_ENDINGS:
+            if w.endswith(end) and len(w) - len(end) >= 3:
+                base = w[: len(w) - len(end)] + helper
+                english = (lookup(base) or phonemize(base)).strip()
+                stem, n = re.subn(made, "", english)
+                if n and stem and " " not in stem:
+                    ipa = stem.replace("ˈ", "ˌ") + sound
+                break
+    if not ipa and parts:
         *prefixes, last = parts
         tail = ENDINGS.get(last) or lookup(last) or phonemize(last).strip()
         if tail:

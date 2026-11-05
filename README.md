@@ -28,7 +28,7 @@ The natural voice is **[Kokoro](https://huggingface.co/hexgrad/Kokoro-82M)**, a 
 - **Roman numerals that are numbers stay numbers.** *Type IV*, *factor VIII* and *CN VII* are read as 4, 8 and 7
 - **Ions and labs:** Na⁺, K⁺ and HCO₃⁻ become sodium, potassium and bicarbonate; *mEq/L*, *mmHg* and *cells/mm³* are read in full
 - **Biochemistry:** acetyl-CoA, HMG-CoA, NADPH, G6PD, F-1,6-BP, G3P, 2,3-BPG, α-KG, CoQ10, CD4⁺, IL-6, TNF-α and β-lactam all come out right
-- **1,400+ exact pronunciations** (natural voice) for drug, bug, anatomy and biochemistry names the voice would otherwise mispronounce, checked against a full AnKing deck: antibiotics, antivirals, cardiac and psych drugs, -mabs, virus families, the urea cycle, amino acids, lipid metabolism and the lysosomal storage diseases
+- **2,300+ exact pronunciations** (natural voice) for drug, bug, anatomy and biochemistry names the voice would otherwise mispronounce, checked against a full AnKing deck: antibiotics, antivirals, cardiac and psych drugs, -mabs, virus families, the urea cycle, amino acids, lipid metabolism, the lysosomal storage diseases, and anatomy: muscles, nerves, bones, ligaments and foramina
 - **Joined words are read in their parts:** *neoantigen* is "neo antigen", *oncofetal* is "onco fetal", *autoantibody* is "auto antibody", *thromboembolism* is "thrombo embolism"
 - **Abbreviations are spelled out with natural stress:** IgM, CEA, ADCC, EGFR, SIADH and DNA as letters; CAR T as "car T", Treg as "T reg"
 - **Heard a word wrong? Click "Read wrong?"** (or press Shift+T) and click the word to put it on your fix-it list. Write how it sounds (`im-peh-TIE-go`) if you like, or send the list in and it'll be fixed for everyone
@@ -61,6 +61,8 @@ Open **Tools → Card Read Aloud → Settings**, or the **Config** button in the
 ---
 
 ## 📝 What's new
+
+**1.11:** about 860 anatomy pronunciations, and Latin endings stressed the Latin way (tibiALis, palmARis, semitendinOSus).
 
 **1.10:** a "Read wrong?" button (or Shift+T) puts words the voice got wrong on a fix-it list; optionally write how they should sound.
 

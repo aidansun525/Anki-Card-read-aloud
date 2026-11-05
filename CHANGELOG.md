@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.11 (2026-11-05)
+
+Anatomy update, checked against every anatomical term in a full anatomy atlas.
+
+- **About 860 new anatomy pronunciations** (2,345 in total): muscles, nerves, bones, ligaments, foramina and spaces, for example pterygoid, brachial, splanchnic, inguinal, psoas, azygos, glenoid, sternocleidomastoid's neighbours (omohyoid, sternothyroid, mylohyoid), the carpal and tarsal bones, the cranial fossae and the eponyms (Calot, Hesselbach, Kiesselbach, Denonvilliers, Morgagni).
+- **Latin endings are stressed the Latin way:** tibi*AL*is, palm*AR*is, semitendin*OS*us, infraspin*AT*us, pirif*OR*mis. This rule also covers names not in the list.
+- **Latin plurals** are read as plurals: rami "RAY-my", gyri "JY-ry", fasciae, papillae, sulci.
+- **Joined anatomy terms** (sternocleidomastoid, pterygopalatine, thoracoacromial, iliotibial) are read in their parts, with the stress where it belongs.
+- Also in this version: the **Read wrong?** button on the review screen (and Shift+T) for words the voice still gets wrong.
+
 ## 1.10 (2026-11-05)
 
 - **Mark words the voice gets wrong.** While you review, click the new **Read wrong?** button next to Edit (or press **Shift+T**), click the words that were read wrong and press "Add to fix-it list". That's all: nothing else to do while you study.
