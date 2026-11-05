@@ -31,7 +31,7 @@ The natural voice is **[Kokoro](https://huggingface.co/hexgrad/Kokoro-82M)**, a 
 - **1,400+ exact pronunciations** (natural voice) for drug, bug, anatomy and biochemistry names the voice would otherwise mispronounce, checked against a full AnKing deck: antibiotics, antivirals, cardiac and psych drugs, -mabs, virus families, the urea cycle, amino acids, lipid metabolism and the lysosomal storage diseases
 - **Joined words are read in their parts:** *neoantigen* is "neo antigen", *oncofetal* is "onco fetal", *autoantibody* is "auto antibody", *thromboembolism* is "thrombo embolism"
 - **Abbreviations are spelled out with natural stress:** IgM, CEA, ADCC, EGFR, SIADH and DNA as letters; CAR T as "car T", Treg as "T reg"
-- Add your own words in Settings
+- **Heard a word wrong? Press Shift+T** and click it to put it on your fix-it list. Write how it sounds (`im-peh-TIE-go`) if you like, or send the list in and it'll be fixed for everyone
 
 ---
 
@@ -61,6 +61,8 @@ Open **Tools → Card Read Aloud → Settings**, or the **Config** button in the
 ---
 
 ## 📝 What's new
+
+**1.10:** press Shift+T to put words the voice got wrong on a fix-it list, and optionally write how they should sound.
 
 **1.9:** choose which speakers or headphones the natural voice plays on.
 

@@ -19,7 +19,7 @@ from aqt.reviewer import Reviewer
 from aqt.sound import av_player
 from aqt.utils import tooltip
 
-from . import medspeak, natural
+from . import fixes, medspeak, natural
 
 ADDON_DIR = os.path.dirname(os.path.abspath(__file__))
 MODULE = __name__
@@ -44,6 +44,7 @@ DEFAULTS = {
     "medical_terms": True,
     "max_chars": 1500,
     "shortcut": "t",
+    "fix_shortcut": "Shift+T",
     "replacements": {},
 }
 
@@ -64,6 +65,8 @@ SYMBOLS = [
 # from a card you've already moved past is ignored.
 _token = 0
 _wanted = None
+# what the current card said, for the "read wrong" list
+_last_text = ""
 
 
 def get_config():
@@ -85,6 +88,8 @@ def clean_text(text, cfg):
     # [sound:...] tags that weren't turned into buttons, and bare links
     text = re.sub(r"\[sound:[^\]]*\]", " ", text)
     text = re.sub(r"https?://\S+", " ", text)
+    # your own fixes come first, and the other rules can't change them
+    text, fixed = fixes.protect(text)
     for src, dst in (cfg.get("replacements") or {}).items():
         if not src:
             continue
@@ -117,7 +122,7 @@ def clean_text(text, cfg):
         cut = text[:limit]
         end = max(cut.rfind(". "), cut.rfind("? "), cut.rfind("! "))
         text = cut[: end + 1] if end > limit // 2 else cut
-    return text.strip()
+    return fixes.restore(text, fixed, use_natural(cfg)).strip()
 
 
 # ---------------------------------------------------------------- speaking
@@ -131,7 +136,7 @@ def make_tag(text, cfg):
     lang = (cfg.get("voice_lang") or "en_US").strip() or "en_US"
     return TTSTag(
         # no-break spaces only matter to the natural voice
-        field_text=text.replace("\u00a0", " "),
+        field_text=fixes.finish_for_system(text).replace("\u00a0", " "),
         lang=lang,
         voices=[voice] if voice else [],
         speed=speed,
@@ -282,6 +287,8 @@ def request(side, interrupt=False):
 
 
 def on_show_question(card):
+    global _last_text
+    _last_text = ""
     stop_natural()
     cfg = get_config()
     if not cfg.get("auto_read_front", True):
@@ -292,6 +299,8 @@ def on_show_question(card):
 
 
 def on_show_answer(card):
+    global _last_text
+    _last_text = ""
     stop_natural()
     cfg = get_config()
     if not cfg.get("auto_read_back", True):
@@ -329,7 +338,9 @@ def on_js_message(handled, message, context):
     current = "a" if reviewer and reviewer.state == "answer" else "q"
     if current != wanted[1]:
         return (True, None)
-    speak(str(data.get("text") or ""), interrupt=wanted[2])
+    global _last_text
+    _last_text = str(data.get("text") or "")
+    speak(_last_text, interrupt=wanted[2])
     return (True, None)
 
 
@@ -340,14 +351,33 @@ def inject(web_content, context):
         web_content.head += f"<script>{f.read()}</script>"
 
 
+def mark_words():
+    """Pick the words on this card that were read wrong."""
+    from .fixes import FixDialog
+
+    reviewer = _reviewer()
+    text = _last_text
+    if reviewer and reviewer.card and not text:
+        try:
+            html = reviewer.card.answer() if reviewer.state == "answer" else reviewer.card.question()
+            from anki.utils import html_to_text_line
+
+            text = html_to_text_line(html)
+        except Exception:
+            text = ""
+    FixDialog(text if reviewer else "", mw).exec()
+
+
 def on_shortcuts(state, shortcuts):
     if state != "review":
         return
-    key = (get_config().get("shortcut") or "").strip()
-    if key:
-        # replace any earlier binding for the same key
-        shortcuts[:] = [s for s in shortcuts if str(s[0]).lower() != key.lower()]
-        shortcuts.append((key, read_now))
+    cfg = get_config()
+    for key, fn in ((cfg.get("shortcut"), read_now), (cfg.get("fix_shortcut"), mark_words)):
+        key = (key or "").strip()
+        if key:
+            # replace any earlier binding for the same key
+            shortcuts[:] = [s for s in shortcuts if str(s[0]).lower() != key.lower()]
+            shortcuts.append((key, fn))
 
 
 def on_state_change(new_state, old_state):
@@ -453,6 +483,9 @@ def build_menu():
     stop_action = QAction("Stop reading", mw)
     stop_action.triggered.connect(lambda _checked=False: stop())
     menu.addAction(stop_action)
+    words = QAction("Words read wrong…", mw)
+    words.triggered.connect(lambda _checked=False: mark_words())
+    menu.addAction(words)
     menu.addSeparator()
     settings = QAction("Settings…", mw)
     settings.triggered.connect(lambda _checked=False: open_settings())

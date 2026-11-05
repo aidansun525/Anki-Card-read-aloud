@@ -194,6 +194,10 @@ class SettingsDialog(QDialog):
         self.shortcut.setPlaceholderText("e.g. t")
         form.addRow("Read / stop key:", self.shortcut)
 
+        self.fix_shortcut = QLineEdit(cfg.get("fix_shortcut") or "")
+        self.fix_shortcut.setPlaceholderText("e.g. Shift+T")
+        form.addRow("Word read wrong key:", self.fix_shortcut)
+
         layout.addWidget(QLabel("Say these abbreviations as words (one per line, short = long):"))
         self.replacements = QPlainTextEdit(_replacements_to_text(cfg.get("replacements")))
         self.replacements.setMinimumHeight(110)
@@ -273,6 +277,7 @@ class SettingsDialog(QDialog):
             medical_terms=self.medical.isChecked(),
             max_chars=self.max_chars.value(),
             shortcut=self.shortcut.text().strip(),
+            fix_shortcut=self.fix_shortcut.text().strip(),
             replacements=_text_to_replacements(self.replacements.toPlainText()),
         )
         return cfg

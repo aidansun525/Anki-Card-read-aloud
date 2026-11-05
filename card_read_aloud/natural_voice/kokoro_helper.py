@@ -107,6 +107,95 @@ def spell(letters):
     return out + ("z" if plural else "")
 
 
+# Your own fixes arrive as ⟦im-peh-TIE-go⟧ (see fixes.py): read as one word,
+# stressed on the CAPITALIZED part, else the second-to-last (of two: the first).
+RESPELL_RE = re.compile("\u27e6([^\u27e7|]+)(\\|s)?\u27e7")
+_VOWEL_RE = re.compile(r"[aeiouæɑɐɔəɚɛɜɪʊʌᵻ]")
+
+
+# How respelled parts sound, the way dictionaries write them: "eh" is the e of
+# "bed", "ee" of "see", "eye"/"ie"/"ai" of "tie", "oh"/"o" at the end of "go"...
+_SOUNDS = [
+    ("eye", "aɪ"), ("yoo", "juː"), ("igh", "aɪ"), ("eo", "iːoʊ"),
+    ("ah", "ɑː"), ("aw", "ɔː"), ("ay", "eɪ"), ("ai", "aɪ"), ("ei", "eɪ"), ("ar", "ɑːɹ"),
+    ("eh", "ɛ"), ("ee", "iː"), ("ea", "iː"), ("er", "ɜːɹ"), ("ew", "juː"),
+    ("ih", "ɪ"), ("ie", "aɪ"), ("ir", "ɜːɹ"),
+    ("oh", "oʊ"), ("oo", "uː"), ("ow", "aʊ"), ("oy", "ɔɪ"), ("oi", "ɔɪ"), ("or", "ɔːɹ"), ("ou", "aʊ"),
+    ("uh", "ʌ"), ("ur", "ɜːɹ"), ("ue", "uː"),
+    ("tch", "tʃ"), ("ch", "tʃ"), ("sh", "ʃ"), ("zh", "ʒ"), ("th", "θ"), ("dh", "ð"),
+    ("ng", "ŋ"), ("ph", "f"), ("ck", "k"), ("qu", "kw"), ("wh", "w"),
+    ("a", "æ"), ("e", "ɛ"), ("i", "ɪ"), ("o", "ɑː"), ("u", "ʌ"), ("y", "j"),
+    ("b", "b"), ("c", "k"), ("d", "d"), ("f", "f"), ("g", "ɡ"), ("h", "h"), ("j", "dʒ"),
+    ("k", "k"), ("l", "l"), ("m", "m"), ("n", "n"), ("p", "p"), ("r", "ɹ"), ("s", "s"),
+    ("t", "t"), ("v", "v"), ("w", "w"), ("x", "ks"), ("z", "z"),
+]
+# a vowel at the very end is long ("go", "tee-BEE-uh"... "be", "fly")
+_OPEN = {"a": "ɑː", "e": "iː", "i": "iː", "o": "oʊ", "u": "uː", "y": "aɪ"}
+# vowel, consonant, silent e: "grane", "tide", "yules"
+_SILENT_E = {"a": "eɪ", "e": "iː", "i": "aɪ", "o": "oʊ", "u": "uː", "y": "aɪ"}
+# letter names people write out ("eye-gee-EM", "tee REHG")
+_WHOLE = {"gee": "dʒiː", "jee": "dʒiː", "el": "ɛl", "em": "ɛm", "en": "ɛn", "ef": "ɛf",
+          "es": "ɛs", "ex": "ɛks", "are": "ɑːɹ", "bee": "biː", "see": "siː", "dee": "diː",
+          "pee": "piː", "tee": "tiː", "vee": "viː", "zee": "ziː", "kay": "keɪ",
+          "cue": "kjuː", "you": "juː", "why": "waɪ", "oh": "oʊ", "eh": "ɛ", "the": "ðə"}
+
+
+def _sound(part, stressed=True):
+    w = re.sub(r"([bcdfgjklmnprstvz])\1", r"\1", part.lower())
+    if w in _WHOLE:
+        return _WHOLE[w]
+    tail = ""
+    m = re.match(r"^(.*[^aeiou])?([aeiouy])([bcdfgklmnprstvz])e(s?)$", w)
+    if m and len(w) > 3 and not w.endswith(("ee", "ue", "ie")):
+        w = (m.group(1) or "")
+        tail = _SILENT_E[m.group(2)] + _sound_plain(m.group(3)) + ("z" if m.group(4) else "")
+        return _sound_plain(w) + tail
+    if len(w) > 1 and w[-1] in _OPEN and w[-2] not in "aeiouy" and w[-1] != "y" or w in _OPEN:
+        if w[-1] == "a" and not stressed:
+            return _sound_plain(w[:-1]) + "ə"
+        return _sound_plain(w[:-1]) + _OPEN[w[-1]]
+    if w.endswith("y") and len(w) > 1 and w[-2] not in "aeiou":
+        return _sound_plain(w[:-1]) + "iː"
+    ipa = _sound_plain(w)
+    if not stressed:
+        ipa = ipa.replace("ʌ", "ə")
+    # "yools", "toonz": an s after a voiced sound is a z
+    return re.sub(r"(?<=[lmnbdgv]|ː)s$", "z", ipa) if len(w) > 3 else ipa
+
+
+def _sound_plain(w):
+    out = []
+    i = 0
+    while i < len(w):
+        for spelling, ipa in _SOUNDS:
+            if w.startswith(spelling, i):
+                out.append(ipa)
+                i += len(spelling)
+                break
+        else:
+            i += 1
+    return "".join(out)
+
+
+def respell(spec, plural, phonemize=None):
+    parts = [p for p in re.split(r"[^A-Za-z]+", spec.strip()) if p]
+    if not parts:
+        return ""
+    stressed = [i for i, p in enumerate(parts) if len(p) > 1 and p.isupper()]
+    if not stressed:
+        stressed = [0] if len(parts) <= 2 else [len(parts) - 2]
+    out = []
+    for i, part in enumerate(parts):
+        ipa = _sound(part, i in stressed)
+        if i in stressed and _VOWEL_RE.search(ipa):
+            ipa = _stress(ipa, "ˈ" if i == stressed[0] else "ˌ")
+        out.append(ipa)
+    ipa = "".join(out)
+    if plural:
+        ipa += "s" if ipa[-1:] in "ptkfθ" else "z"
+    return ipa
+
+
 # Combining forms. Joined words like "neoantigen" or "oncofetal" are read in
 # their parts ("neo antigen"), which is how they're said. Without this eSpeak
 # guesses from the spelling and runs the parts together ("nee-oh-AN-tie-gen").
@@ -279,13 +368,24 @@ class Speaker:
                 else:
                     plain.append(token)
 
+        def letters(segment):
+            pos = 0
+            for m in LETTERS_RE.finditer(segment):
+                words(segment[pos:m.start()])
+                flush()
+                pieces.append(spell(m.group(0)))
+                pos = m.end()
+            words(segment[pos:])
+
         pos = 0
-        for m in LETTERS_RE.finditer(text):
-            words(text[pos:m.start()])
+        for m in RESPELL_RE.finditer(text):
+            letters(text[pos:m.start()])
             flush()
-            pieces.append(spell(m.group(0)))
+            ipa = respell(m.group(1), bool(m.group(2)), espeak)
+            if ipa:
+                pieces.append(ipa)
             pos = m.end()
-        words(text[pos:])
+        letters(text[pos:])
         flush()
         out = " ".join(pieces)
         return re.sub(r"\s+([,.;:!?])", r"\1", out)
