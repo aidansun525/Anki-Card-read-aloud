@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.11.1 (2026-11-05)
+
+- **Fixes updates failing on Windows** with "Access is denied ... user_files". The natural voice keeps its own Python in the add-on's user_files folder, and Windows won't let Anki move that folder aside while it's running. The add-on now closes the voice just before Anki installs an update (or deletes the add-on), and it starts again on the next card.
+
 ## 1.11 (2026-11-05)
 
 Anatomy update, checked against every anatomical term in a full anatomy atlas.

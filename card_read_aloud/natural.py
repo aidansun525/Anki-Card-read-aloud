@@ -413,6 +413,11 @@ class Helper:
                 proc.wait(timeout=2)
             except Exception:
                 proc.kill()
+                try:
+                    # Windows keeps its files locked until it has really exited
+                    proc.wait(timeout=3)
+                except Exception:
+                    pass
 
 
 helper = Helper()

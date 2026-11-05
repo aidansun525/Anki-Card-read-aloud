@@ -528,6 +528,21 @@ def build_menu():
     _sync_menu()
 
 
+def _before_update(manager, package):
+    """Anki moves user_files aside while it installs an update. On Windows that
+    fails while the voice's Python, which lives in user_files, is running, so
+    close it first. It starts again on the next card."""
+    if str(package) == MODULE:
+        stop()
+        natural.stop_helper()
+
+
+def _before_delete(dialog, ids):
+    if MODULE in [str(i) for i in ids]:
+        stop()
+        natural.stop_helper()
+
+
 def setup():
     build_menu()
     mw.addonManager.setConfigAction(MODULE, open_settings)
@@ -539,6 +554,10 @@ def setup():
     gui_hooks.state_will_change.append(on_state_change)
     gui_hooks.profile_did_open.append(on_profile_open)
     gui_hooks.profile_will_close.append(natural.stop_helper)
+    if hasattr(gui_hooks, "addon_manager_will_install_addon"):
+        gui_hooks.addon_manager_will_install_addon.append(_before_update)
+    if hasattr(gui_hooks, "addons_dialog_will_delete_addons"):
+        gui_hooks.addons_dialog_will_delete_addons.append(_before_delete)
     natural.helper.on_failed = _natural_failed
     natural.installer.on_installed = _natural_installed
 
