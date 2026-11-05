@@ -15,7 +15,7 @@ import time
 from anki.sound import TTSTag
 from aqt import gui_hooks, mw
 from aqt.qt import QAction, QMenu, QTimer
-from aqt.reviewer import Reviewer
+from aqt.reviewer import Reviewer, ReviewerBottomBar
 from aqt.sound import av_player
 from aqt.utils import tooltip
 
@@ -45,6 +45,7 @@ DEFAULTS = {
     "max_chars": 1500,
     "shortcut": "t",
     "fix_shortcut": "Shift+T",
+    "fix_button": True,
     "replacements": {},
 }
 
@@ -323,6 +324,9 @@ def read_now():
 
 
 def on_js_message(handled, message, context):
+    if message == "readaloud_fix":
+        QTimer.singleShot(0, mark_words)
+        return (True, None)
     if not (isinstance(message, str) and message.startswith("readaloud:")):
         return handled
     if not isinstance(context, Reviewer):
@@ -344,7 +348,32 @@ def on_js_message(handled, message, context):
     return (True, None)
 
 
+FIX_BUTTON = """<script>
+(function () {
+    function add() {
+        if (document.getElementById("readaloud-fix")) return;
+        var cell = document.querySelector("#innertable td.stat");
+        if (!cell) return;
+        var b = document.createElement("button");
+        b.id = "readaloud-fix";
+        b.textContent = "Read wrong?";
+        b.title = "Put words the voice got wrong on your fix-it list (%s)";
+        b.onclick = function () { pycmd("readaloud_fix"); return false; };
+        cell.appendChild(b);
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", add);
+    else add();
+})();
+</script>"""
+
+
 def inject(web_content, context):
+    if isinstance(context, ReviewerBottomBar):
+        cfg = get_config()
+        if cfg.get("fix_button", True):
+            key = (cfg.get("fix_shortcut") or "").replace('"', "")
+            web_content.body += FIX_BUTTON % (f"Shortcut key: {key}" if key else "Card Read Aloud")
+        return
     if not isinstance(context, Reviewer):
         return
     with open(os.path.join(ADDON_DIR, "web", "reader.js"), encoding="utf-8") as f:
@@ -365,6 +394,11 @@ def mark_words():
             text = html_to_text_line(html)
         except Exception:
             text = ""
+    if text:
+        # the word said for a hidden cloze isn't on the card
+        blank = (get_config().get("blank_word") or "").strip()
+        if blank:
+            text = re.sub(r"(?<![\w])" + re.escape(blank) + r"(?![\w])", " ", text)
     FixDialog(text if reviewer else "", mw).exec()
 
 

@@ -19,6 +19,7 @@
     "max_chars": 1500,
     "shortcut": "t",
     "fix_shortcut": "Shift+T",
+    "fix_button": true,
     "replacements": {
         "w/o": "without",
         "w/": "with",

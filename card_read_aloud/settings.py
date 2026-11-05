@@ -197,6 +197,9 @@ class SettingsDialog(QDialog):
         self.fix_shortcut = QLineEdit(cfg.get("fix_shortcut") or "")
         self.fix_shortcut.setPlaceholderText("e.g. Shift+T")
         form.addRow("Word read wrong key:", self.fix_shortcut)
+        self.fix_button = QCheckBox('Show a "Read wrong?" button while reviewing')
+        self.fix_button.setChecked(bool(cfg.get("fix_button", True)))
+        form.addRow("", self.fix_button)
 
         layout.addWidget(QLabel("Say these abbreviations as words (one per line, short = long):"))
         self.replacements = QPlainTextEdit(_replacements_to_text(cfg.get("replacements")))
@@ -278,6 +281,7 @@ class SettingsDialog(QDialog):
             max_chars=self.max_chars.value(),
             shortcut=self.shortcut.text().strip(),
             fix_shortcut=self.fix_shortcut.text().strip(),
+            fix_button=self.fix_button.isChecked(),
             replacements=_text_to_replacements(self.replacements.toPlainText()),
         )
         return cfg

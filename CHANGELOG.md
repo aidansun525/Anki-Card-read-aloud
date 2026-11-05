@@ -2,10 +2,10 @@
 
 ## 1.10 (2026-11-05)
 
-- **Mark words the voice gets wrong.** While you review, press **Shift+T** (or Tools > Card Read Aloud > Words read wrong…), click the words that were read wrong and press "Add to fix-it list". That's all: nothing else to do while you study.
+- **Mark words the voice gets wrong.** While you review, click the new **Read wrong?** button next to Edit (or press **Shift+T**), click the words that were read wrong and press "Add to fix-it list". That's all: nothing else to do while you study.
 - **Fix them yourself if you like.** In the same window, pick a word on your list and write how it sounds, in parts, with the stressed part in capitals: `im-peh-TIE-go`, `GRAN-yools`. Both voices read it that way from then on, plurals included.
 - **Send the list to improve the add-on.** "Copy list" copies your fix-it list so you can paste it into a GitHub issue; the fixes then go into the next version for everyone.
-- Your list is kept in `user_files/my_pronunciations.json`, so updates don't erase it. The key can be changed in Settings.
+- Your list is kept in `user_files/my_pronunciations.json`, so updates don't erase it. The key can be changed, and the button hidden, in Settings.
 
 ## 1.9 (2026-11-01)
 
